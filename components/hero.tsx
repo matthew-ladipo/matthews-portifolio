@@ -1,131 +1,123 @@
-"use client"
-
-import { Button } from "@/components/ui/button"
-import { Mail, Phone, ArrowDown } from "lucide-react"
+import Image from "next/image"
 import Link from "next/link"
-import { motion } from "framer-motion"
-import { FaGithub } from "react-icons/fa6";
-import { FaLinkedin } from "react-icons/fa";
-
-
+import { ArrowRight, FileText, Github, Linkedin, Mail, MapPin } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { profile } from "@/content/profile"
+import { siteConfig } from "@/content/site"
 
 export default function Hero() {
-  const handleContactClick = () => {
-    const contactSection = document.getElementById("contact")
-    if (contactSection) {
-      contactSection.scrollIntoView({ behavior: "smooth" })
-    }
-  }
-
-  const scrollToProjects = () => {
-    const projectsSection = document.getElementById("projects")
-    if (projectsSection) {
-      projectsSection.scrollIntoView({ behavior: "smooth" })
-    }
-  }
-
   return (
-    <section className="relative h-screen flex flex-col justify-center items-center px-4 md:px-6 text-center overflow-hidden">
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(45%_25%_at_50%_50%,var(--tw-gradient-stops))] from-primary/20 via-background to-background"></div>
+    <section
+      aria-labelledby="hero-heading"
+      className="border-b border-border/70 bg-background"
+    >
+      <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20 lg:py-24">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-8">
+            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 rounded-full bg-primary"
+              />
+              <span>{profile.currentRoleBadge}</span>
+            </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: 0.2 }}
-      >
-        <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-2">Matthew Ladipo</h1>
-      </motion.div>
+            <h1
+              id="hero-heading"
+              className="mt-5 text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-[3.25rem] lg:leading-[1.1]"
+            >
+              {profile.name}
+            </h1>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: 0.4 }}
-      >
-        <h2 className="text-2xl md:text-3xl font-semibold text-primary mb-4">Software Developer</h2>
-      </motion.div>
+            <p className="mt-3 text-xl font-medium text-primary sm:text-2xl">
+              {profile.headline}
+            </p>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: 0.6 }}
-      >
-        <p className="max-w-2xl text-muted-foreground mb-8 text-lg">
-Turning ideas into exceptional digital experiences through clean code, thoughtful design, and intelligent engineering. I build modern, responsive web applications that solve real problems and deliver meaningful results.        </p>
-      </motion.div>
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+              {profile.heroSummary}
+            </p>
 
-      <motion.div
-        className="flex flex-wrap justify-center gap-4 mb-8"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: 0.8 }}
-      >
-        <Link
-          href="mailto:matthewladipo@gmail.com"
-          className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <Mail size={18} />
-          <span>matthewladipo@gmail.com</span>
-        </Link>
-        <Link
-          href="tel:09134941429"
-          className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <Phone size={18} />
-          <span>09134941429</span>
-        </Link>
-        <Link
-          href="https://linkedin.com/in/ladipo-matthew-764482261"
-          target="_blank"
-          className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <FaLinkedin size={18} />
-          <span>LinkedIn</span>
-        </Link>
-        <Link
-          href="https://github.com/matthew-ladipo"
-          target="_blank"
-          className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <FaGithub size={18} />
-          <span>GitHub</span>
-        </Link>
-      </motion.div>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Button asChild size="lg" className="gap-2">
+                <Link href="/#projects">
+                  <span>Explore my work</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </Button>
 
-      <motion.div
-        className="flex flex-wrap gap-4 justify-center"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: 1 }}
-      >
-        <Button onClick={scrollToProjects} variant="default" className="gap-2 relative overflow-hidden group">
-          <span className="relative z-10">View My Projects</span>
-          <span className="absolute inset-0 bg-white/20 transform translate-y-full group-hover:translate-y-0 transition-transform duration-300"></span>
-          <ArrowDown size={16} className="relative z-10" />
-        </Button>
-        <Button
-          onClick={handleContactClick}
-          variant="outline"
-          className="gap-2 relative overflow-hidden group"
-        >
-          <span className="relative z-10">Let’s Talk</span>
-          <span className="absolute inset-0 bg-primary/10 transform translate-y-full group-hover:translate-y-0 transition-transform duration-300"></span>
-          <Mail size={16} className="relative z-10" />
-        </Button>
-      </motion.div>
+              <Button asChild variant="outline" size="lg" className="gap-2 bg-card">
+                <Link href="/#contact">
+                  <Mail className="h-4 w-4" aria-hidden="true" />
+                  <span>Get in touch</span>
+                </Link>
+              </Button>
 
-      <motion.div
-        className="absolute bottom-8"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: 1.2 }}
-      >
-        <motion.div
-          animate={{ y: [0, 10, 0] }}
-          transition={{ duration: 1.5, repeat: Number.POSITIVE_INFINITY, repeatType: "loop" }}
-        >
-          <ArrowDown size={24} className="text-muted-foreground" />
-        </motion.div>
-      </motion.div>
+              {profile.resumeUrl && (
+                <Button asChild variant="ghost" size="lg" className="gap-2">
+                  <a
+                    href={profile.resumeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <FileText className="h-4 w-4" aria-hidden="true" />
+                    <span>View résumé</span>
+                  </a>
+                </Button>
+              )}
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2.5 border-t border-border/70 pt-6 text-sm text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
+                <span>{siteConfig.contact.location}</span>
+              </span>
+              <a
+                href={`mailto:${siteConfig.contact.email}`}
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+              >
+                <Mail className="h-4 w-4" aria-hidden="true" />
+                <span>{siteConfig.contact.email}</span>
+              </a>
+              <a
+                href={siteConfig.social.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+              >
+                <Github className="h-4 w-4" aria-hidden="true" />
+                <span>GitHub</span>
+              </a>
+              <a
+                href={siteConfig.social.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+              >
+                <Linkedin className="h-4 w-4" aria-hidden="true" />
+                <span>LinkedIn</span>
+              </a>
+            </div>
+          </div>
+
+          <div className="lg:col-span-4">
+            <div className="mx-auto max-w-[260px] lg:max-w-none">
+              <div className="overflow-hidden rounded-xl border border-border bg-card p-2 shadow-sm">
+                <div className="relative aspect-[571/493] w-full overflow-hidden rounded-lg bg-muted">
+                  <Image
+                    src={profile.portrait.src}
+                    alt={profile.portrait.alt}
+                    width={profile.portrait.width}
+                    height={profile.portrait.height}
+                    sizes="(max-width: 1024px) 260px, 320px"
+                    priority
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
   )
 }

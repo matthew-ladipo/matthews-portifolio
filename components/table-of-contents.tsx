@@ -1,58 +1,67 @@
 "use client"
 
 import { useEffect, useState } from "react"
-
-interface Heading {
-  text: string
-  level: number
-}
+import type { HeadingItem } from "@/content/posts"
 
 interface TableOfContentsProps {
-  headings: Heading[]
+  headings: HeadingItem[]
 }
 
 export function TableOfContents({ headings }: TableOfContentsProps) {
-  const [activeId, setActiveId] = useState<string>()
+  const [activeId, setActiveId] = useState<string>(headings[0]?.id ?? "")
 
   useEffect(() => {
+    if (headings.length === 0) return
+
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
+        for (const entry of entries) {
           if (entry.isIntersecting) {
             setActiveId(entry.target.id)
           }
-        })
+        }
       },
-      { rootMargin: "0% 0% -80% 0%" }
+      { rootMargin: "-15% 0% -70% 0%" }
     )
 
-    headings.forEach((heading) => {
-      const element = document.getElementById(heading.text.toLowerCase().replace(/[^a-z0-9]+/g, '-'))
+    for (const heading of headings) {
+      const element = document.getElementById(heading.id)
       if (element) observer.observe(element)
-    })
+    }
 
     return () => observer.disconnect()
   }, [headings])
 
+  if (headings.length === 0) {
+    return null
+  }
+
   return (
-    <div className="space-y-2">
-      <h3 className="font-semibold">Table of Contents</h3>
-      <ul className="space-y-1 text-sm">
-        {headings.map((heading) => (
-          <li key={heading.text} style={{ marginLeft: `${heading.level * 0.5}rem` }}>
-            <a
-              href={`#${heading.text.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-              className={`block py-1 hover:text-blue-600 transition-colors ${
-                activeId === heading.text.toLowerCase().replace(/[^a-z0-9]+/g, '-')
-                  ? "text-blue-600 font-medium"
-                  : "text-muted-foreground"
-              }`}
+    <nav aria-label="Table of contents" className="space-y-2.5">
+      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        On this page
+      </p>
+      <ul className="space-y-1.5 border-l border-border pl-3 text-sm">
+        {headings.map((heading) => {
+          const isActive = activeId === heading.id
+          return (
+            <li
+              key={heading.id}
+              style={{ paddingLeft: `${Math.min(heading.level, 2) * 0.65}rem` }}
             >
-              {heading.text}
-            </a>
-          </li>
-        ))}
+              <a
+                href={`#${heading.id}`}
+                aria-current={isActive ? "location" : undefined}
+                className={`block py-0.5 transition-colors hover:text-foreground ${
+                  isActive ? "font-medium text-primary" : "text-muted-foreground"
+                }`}
+              >
+                {heading.text}
+              </a>
+            </li>
+          )
+        })}
       </ul>
-    </div>
+    </nav>
   )
 }

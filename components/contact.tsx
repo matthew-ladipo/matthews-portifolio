@@ -2,17 +2,35 @@
 
 import type React from "react"
 import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
+import { Github, Linkedin, Loader2, Mail, MapPin, Phone, Send } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Mail, Phone, MapPin, Send, Loader2 } from "lucide-react"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
 import { useToast } from "@/hooks/use-toast"
+import { CONTACT_LIMITS, contactSchema } from "@/lib/contact-schema"
+import { siteConfig } from "@/content/site"
+
+interface FormState {
+  name: string
+  email: string
+  subject: string
+  message: string
+  website: string
+}
+
+type FieldErrors = Partial<Record<keyof Omit<FormState, "website">, string>>
 
 export default function Contact() {
   const { toast } = useToast()
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [formData, setFormData] = useState({
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
+  const [statusMessage, setStatusMessage] = useState<{
+    type: "success" | "error"
+    text: string
+  } | null>(null)
+
+  const [formData, setFormData] = useState<FormState>({
     name: "",
     email: "",
     subject: "",
@@ -20,74 +38,111 @@ export default function Contact() {
     website: "",
   })
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target
+  const handleChange = (
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = event.target
     setFormData((prev) => ({ ...prev, [name]: value }))
+    if (name in fieldErrors) {
+      setFieldErrors((prev) => {
+        const next = { ...prev }
+        delete next[name as keyof FieldErrors]
+        return next
+      })
+    }
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (isSubmitting) return
 
-    const trimmedFormData = {
-      name: formData.name.trim(),
-      email: formData.email.trim(),
-      subject: formData.subject.trim(),
-      message: formData.message.trim(),
-      website: formData.website.trim(),
-    }
+    setStatusMessage(null)
 
-    if (trimmedFormData.website) {
-      toast({
-        title: "Spam check failed",
-        description: "Your message could not be sent.",
-        variant: "destructive",
+    if (formData.website.trim()) {
+      setStatusMessage({
+        type: "error",
+        text: "Your message could not be processed.",
       })
       return
     }
 
-    if (!trimmedFormData.name || !trimmedFormData.email || !trimmedFormData.subject || !trimmedFormData.message) {
-      toast({
-        title: "Please complete all fields",
-        description: "All form fields are required before sending your message.",
-        variant: "destructive",
+    const parsed = contactSchema.safeParse({
+      name: formData.name,
+      email: formData.email,
+      subject: formData.subject,
+      message: formData.message,
+      website: "",
+      company: "",
+    })
+
+    if (!parsed.success) {
+      const flattened = parsed.error.flatten().fieldErrors
+      const nextErrors: FieldErrors = {
+        name: flattened.name?.[0],
+        email: flattened.email?.[0],
+        subject: flattened.subject?.[0],
+        message: flattened.message?.[0],
+      }
+      setFieldErrors(nextErrors)
+      setStatusMessage({
+        type: "error",
+        text: "Please correct the highlighted fields before sending.",
       })
       return
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(trimmedFormData.email)) {
-      toast({
-        title: "Invalid email",
-        description: "Please enter a valid email address.",
-        variant: "destructive",
-      })
-      return
-    }
-
+    setFieldErrors({})
     setIsSubmitting(true)
 
     try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
+      const response = await fetch("/api/contact", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
-        body: JSON.stringify(trimmedFormData),
+        body: JSON.stringify({
+          name: parsed.data.name,
+          email: parsed.data.email,
+          subject: parsed.data.subject,
+          message: parsed.data.message,
+          website: formData.website,
+        }),
       })
 
-      const data: { message?: string } = await response.json()
-
-      if (!response.ok) {
-        throw new Error(data?.message || 'Failed to send message')
+      const data = (await response.json().catch(() => ({}))) as {
+        message?: string
+        errors?: Record<string, string[] | undefined>
       }
 
+      if (!response.ok) {
+        if (data.errors) {
+          setFieldErrors({
+            name: data.errors.name?.[0],
+            email: data.errors.email?.[0],
+            subject: data.errors.subject?.[0],
+            message: data.errors.message?.[0],
+          })
+        }
+        const errorText =
+          data.message ||
+          "We could not send your message right now. Please try again or email directly."
+        setStatusMessage({ type: "error", text: errorText })
+        toast({
+          title: "Message not sent",
+          description: errorText,
+          variant: "destructive",
+        })
+        return
+      }
+
+      const successText =
+        data.message || "Your message has been received and accepted for delivery."
+      setStatusMessage({ type: "success", text: successText })
       toast({
-        title: "Success!",
-        description: "Your message has been sent successfully.",
-        variant: "default",
+        title: "Message received",
+        description: successText,
       })
 
-      // Reset form
       setFormData({
         name: "",
         email: "",
@@ -95,11 +150,13 @@ export default function Contact() {
         message: "",
         website: "",
       })
-
-    } catch (error) {
+    } catch {
+      const networkError =
+        "A network error occurred while sending your message. Please try again or email directly."
+      setStatusMessage({ type: "error", text: networkError })
       toast({
-        title: "Error",
-        description: error instanceof Error ? error.message : "Something went wrong",
+        title: "Network error",
+        description: networkError,
         variant: "destructive",
       })
     } finally {
@@ -108,198 +165,254 @@ export default function Contact() {
   }
 
   return (
-    <section id="contact" className="py-20 px-4 md:px-6 bg-muted/30">
-      <div className="container mx-auto max-w-5xl">
-        <h2 className="text-3xl font-bold text-center mb-4">Get In Touch</h2>
-        <p className="text-muted-foreground text-center mb-12 max-w-2xl mx-auto">
-          Have a project in mind or want to discuss potential opportunities? Feel free to reach out!
-        </p>
+    <section
+      id="contact"
+      aria-labelledby="contact-heading"
+      className="bg-muted/30"
+    >
+      <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
+        <div>
+          <p className="font-mono text-xs font-medium uppercase tracking-wider text-primary">
+            Contact
+          </p>
+          <h2
+            id="contact-heading"
+            className="mt-2 text-3xl font-bold tracking-tight text-foreground"
+          >
+            Get in Touch
+          </h2>
+          <p className="mt-3 max-w-2xl text-base text-muted-foreground">
+            For engineering inquiries, collaborations, or technical discussions, send a message
+            below or reach out directly by email.
+          </p>
+        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-1 space-y-6">
-            <Card>
-              <CardContent className="p-6">
-                <div className="space-y-6">
-                  <div className="flex items-start gap-4">
-                    <div className="p-2 rounded-full bg-primary/10 text-primary mt-1">
-                      <Mail className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <h3 className="font-medium">Email</h3>
-                      <p className="text-muted-foreground">matthewladipo@gmail.com</p>
-                    </div>
+        <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="space-y-6 lg:col-span-4">
+            <div className="rounded-xl border border-border bg-card p-6">
+              <h3 className="text-base font-semibold text-foreground">Direct Contact</h3>
+              <ul className="mt-5 space-y-4 text-sm">
+                <li className="flex items-start gap-3">
+                  <Mail
+                    className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <p className="font-medium text-foreground">Email</p>
+                    <p className="mt-0.5">
+                      <a
+                        href={`mailto:${siteConfig.contact.email}`}
+                        className="break-all text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        {siteConfig.contact.email}
+                      </a>
+                    </p>
                   </div>
+                </li>
 
-                  <div className="flex items-start gap-4">
-                    <div className="p-2 rounded-full bg-primary/10 text-primary mt-1">
-                      <Phone className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <h3 className="font-medium">Phone</h3>
-                      <p className="text-muted-foreground">09134941429</p>
-                    </div>
+                <li className="flex items-start gap-3">
+                  <Phone
+                    className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <p className="font-medium text-foreground">Phone</p>
+                    <p className="mt-0.5">
+                      <a
+                        href={siteConfig.contact.phoneHref}
+                        className="text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        {siteConfig.contact.phoneDisplay}
+                      </a>
+                    </p>
                   </div>
+                </li>
 
-                  <div className="flex items-start gap-4">
-                    <div className="p-2 rounded-full bg-primary/10 text-primary mt-1">
-                      <MapPin className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <h3 className="font-medium">Address</h3>
-                      <p className="text-muted-foreground">Millennium Estate, Shasha, Lagos</p>
-                    </div>
+                <li className="flex items-start gap-3">
+                  <MapPin
+                    className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <p className="font-medium text-foreground">Location</p>
+                    <p className="mt-0.5 text-muted-foreground">
+                      {siteConfig.contact.location}
+                    </p>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
+                </li>
+              </ul>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>Social Media</CardTitle>
-                <CardDescription>Connect with me on social platforms</CardDescription>
-              </CardHeader>
-              <CardContent className="flex gap-4">
-                <Button variant="outline" size="icon" asChild>
-                  <a href="https://github.com/matthew-ladipo" target="_blank" aria-label="GitHub" rel="noreferrer">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="h-5 w-5"
-                    >
-                      <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
-                    </svg>
-                  </a>
-                </Button>
-                <Button variant="outline" size="icon" asChild>
+              <div className="mt-6 flex gap-3 border-t border-border/70 pt-5">
+                <Button variant="outline" size="sm" asChild className="flex-1 gap-2">
                   <a
-                    href="https://linkedin.com/in/ladipo-matthew-764482261"
+                    href={siteConfig.social.github}
                     target="_blank"
-                    aria-label="LinkedIn"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                   >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="h-5 w-5"
-                    >
-                      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
-                      <rect x="2" y="9" width="4" height="12"></rect>
-                      <circle cx="4" cy="4" r="2"></circle>
-                    </svg>
+                    <Github className="h-4 w-4" aria-hidden="true" />
+                    <span>GitHub</span>
                   </a>
                 </Button>
-              </CardContent>
-            </Card>
+                <Button variant="outline" size="sm" asChild className="flex-1 gap-2">
+                  <a
+                    href={siteConfig.social.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Linkedin className="h-4 w-4" aria-hidden="true" />
+                    <span>LinkedIn</span>
+                  </a>
+                </Button>
+              </div>
+            </div>
           </div>
 
-          <div className="lg:col-span-2">
-            <Card>
-              <CardHeader>
-                <CardTitle>Send Me a Message</CardTitle>
-                <CardDescription>Fill out the form below and I'll get back to you as soon as possible.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <label htmlFor="name" className="text-sm font-medium">
-                        Name
-                      </label>
-                      <Input
-                        id="name"
-                        name="name"
-                        placeholder="Your name"
-                        value={formData.name}
-                        onChange={handleChange}
-                        required
-                        disabled={isSubmitting}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <label htmlFor="email" className="text-sm font-medium">
-                        Email
-                      </label>
-                      <Input
-                        id="email"
-                        name="email"
-                        type="email"
-                        placeholder="Your email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        required
-                        disabled={isSubmitting}
-                      />
-                    </div>
-                  </div>
+          <div className="lg:col-span-8">
+            <div className="rounded-xl border border-border bg-card p-6 sm:p-8">
+              <h3 className="text-base font-semibold text-foreground">Send a Message</h3>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Messages are sent only to Matthew Ladipo to respond to your inquiry.
+              </p>
 
+              <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <label htmlFor="subject" className="text-sm font-medium">
-                      Subject
-                    </label>
+                    <Label htmlFor="contact-name">Name</Label>
                     <Input
-                      id="subject"
-                      name="subject"
-                      placeholder="Subject of your message"
-                      value={formData.subject}
+                      id="contact-name"
+                      name="name"
+                      autoComplete="name"
+                      placeholder="Your name"
+                      maxLength={CONTACT_LIMITS.nameMax}
+                      value={formData.name}
                       onChange={handleChange}
-                      required
                       disabled={isSubmitting}
+                      required
+                      aria-invalid={Boolean(fieldErrors.name)}
+                      aria-describedby={fieldErrors.name ? "contact-name-error" : undefined}
                     />
+                    {fieldErrors.name && (
+                      <p id="contact-name-error" className="text-xs text-destructive">
+                        {fieldErrors.name}
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-2">
-                    <label htmlFor="message" className="text-sm font-medium">
-                      Message
-                    </label>
-                    <Textarea
-                      id="message"
-                      name="message"
-                      placeholder="Your message"
-                      rows={5}
-                      value={formData.message}
+                    <Label htmlFor="contact-email">Email</Label>
+                    <Input
+                      id="contact-email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      placeholder="you@example.com"
+                      maxLength={CONTACT_LIMITS.emailMax}
+                      value={formData.email}
                       onChange={handleChange}
-                      required
                       disabled={isSubmitting}
+                      required
+                      aria-invalid={Boolean(fieldErrors.email)}
+                      aria-describedby={fieldErrors.email ? "contact-email-error" : undefined}
                     />
+                    {fieldErrors.email && (
+                      <p id="contact-email-error" className="text-xs text-destructive">
+                        {fieldErrors.email}
+                      </p>
+                    )}
                   </div>
+                </div>
 
+                <div className="space-y-2">
+                  <Label htmlFor="contact-subject">Subject</Label>
+                  <Input
+                    id="contact-subject"
+                    name="subject"
+                    placeholder="What would you like to discuss?"
+                    maxLength={CONTACT_LIMITS.subjectMax}
+                    value={formData.subject}
+                    onChange={handleChange}
+                    disabled={isSubmitting}
+                    required
+                    aria-invalid={Boolean(fieldErrors.subject)}
+                    aria-describedby={fieldErrors.subject ? "contact-subject-error" : undefined}
+                  />
+                  {fieldErrors.subject && (
+                    <p id="contact-subject-error" className="text-xs text-destructive">
+                      {fieldErrors.subject}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="contact-message">Message</Label>
+                    <span className="font-mono text-xs text-muted-foreground">
+                      {formData.message.length}/{CONTACT_LIMITS.messageMax}
+                    </span>
+                  </div>
+                  <Textarea
+                    id="contact-message"
+                    name="message"
+                    rows={5}
+                    placeholder="Share a brief overview of your project, role, or question."
+                    maxLength={CONTACT_LIMITS.messageMax}
+                    value={formData.message}
+                    onChange={handleChange}
+                    disabled={isSubmitting}
+                    required
+                    aria-invalid={Boolean(fieldErrors.message)}
+                    aria-describedby={fieldErrors.message ? "contact-message-error" : undefined}
+                  />
+                  {fieldErrors.message && (
+                    <p id="contact-message-error" className="text-xs text-destructive">
+                      {fieldErrors.message}
+                    </p>
+                  )}
+                </div>
+
+                {/* Honeypot field */}
+                <div className="hidden" aria-hidden="true">
+                  <label htmlFor="contact-website">Website</label>
                   <input
+                    id="contact-website"
                     type="text"
                     name="website"
                     value={formData.website}
                     onChange={handleChange}
                     tabIndex={-1}
                     autoComplete="off"
-                    className="hidden"
-                    aria-hidden="true"
                   />
+                </div>
 
-                  <Button type="submit" className="w-full" disabled={isSubmitting}>
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Sending...
-                      </>
-                    ) : (
-                      <>
-                        <Send className="mr-2 h-4 w-4" />
-                        Send Message
-                      </>
-                    )}
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>
+                {statusMessage && (
+                  <div
+                    role={statusMessage.type === "error" ? "alert" : "status"}
+                    aria-live="polite"
+                    className={`rounded-md border px-4 py-3 text-sm ${
+                      statusMessage.type === "error"
+                        ? "border-destructive/40 bg-destructive/10 text-destructive"
+                        : "border-primary/30 bg-accent text-accent-foreground"
+                    }`}
+                  >
+                    {statusMessage.text}
+                  </div>
+                )}
+
+                <Button type="submit" className="w-full sm:w-auto" disabled={isSubmitting}>
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+                      Sending message...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="mr-2 h-4 w-4" aria-hidden="true" />
+                      Send Message
+                    </>
+                  )}
+                </Button>
+              </form>
+            </div>
           </div>
         </div>
       </div>

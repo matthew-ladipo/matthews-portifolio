@@ -1,52 +1,79 @@
 import type { Metadata } from "next"
+import Link from "next/link"
+import { ArrowLeft } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { absoluteUrl, siteConfig } from "@/content/site"
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | Matthew Ladipo",
-  description: "How Matthew Ladipo collects, uses, and protects your personal information on this portfolio website.",
+  title: "Privacy Policy",
+  description:
+    "How personal information, browser storage, and optional analytics are handled on Matthew Ladipo's portfolio website.",
+  alternates: {
+    canonical: absoluteUrl("/privacy-policy"),
+  },
 }
 
 export default function PrivacyPolicyPage() {
   return (
-    <main className="mx-auto max-w-4xl px-4 py-16 md:px-6">
+    <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
+      <div className="mb-8">
+        <Button asChild variant="ghost" size="sm" className="-ml-3 gap-2 text-muted-foreground">
+          <Link href="/">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>Back to Home</span>
+          </Link>
+        </Button>
+      </div>
+
       <article className="prose prose-slate max-w-none dark:prose-invert">
         <h1>Privacy Policy</h1>
+        <p className="text-sm text-muted-foreground">Last updated: December 19, 2026</p>
+
         <p>
-          This website is operated by Matthew Ladipo. We respect your privacy and are committed to protecting
-          your personal information.
+          This portfolio website ({absoluteUrl("/")}) is operated by Matthew Ladipo. This notice
+          explains what information is collected when you browse the site or use the contact form,
+          how it is processed, and how you can manage your preferences.
         </p>
 
-        <h2>Information We Collect</h2>
+        <h2>Information You Provide</h2>
         <p>
-          We may collect personal information you provide directly such as your name, email address, and message
-          content when you contact us through the website form.
+          When you submit the contact form, the site processes the name, email address, subject,
+          and message you enter. That information is used solely to receive and respond to your
+          inquiry. Your contact form submission is not sold or shared with advertisers.
         </p>
 
-        <h2>How We Use Information</h2>
+        <h2>Third-Party Processors</h2>
+        <ul>
+          <li>
+            <strong>Email delivery (Resend):</strong> Contact form submissions are transmitted
+            server-side through Resend so they can be delivered to Matthew Ladipo&apos;s inbox.
+          </li>
+          <li>
+            <strong>Hosting infrastructure:</strong> Standard web server logs (such as IP address,
+            request timestamp, and user agent) may be processed temporarily by the hosting provider
+            for availability, security, and abuse prevention (including contact form rate limiting).
+          </li>
+          <li>
+            <strong>Optional analytics (Google Analytics):</strong> When configured, Google
+            Analytics stays disabled by default and loads only if you explicitly accept optional
+            analytics via the privacy banner or Cookie Settings. You can withdraw consent at any
+            time through Cookie Settings in the footer.
+          </li>
+        </ul>
+
+        <h2>Local Browser Storage</h2>
         <p>
-          We use this information only to respond to your message, follow up on inquiries, and improve the website
-          experience. We do not sell your data.
+          This site uses browser <code>localStorage</code> to remember your light/dark theme
+          preference and your analytics consent decision. These essential preferences do not track
+          you across other websites.
         </p>
 
-        <h2>Cookies</h2>
+        <h2>Data Requests &amp; Contact</h2>
         <p>
-          We may use cookies or local storage to remember your preferences, such as cookie consent choices and
-          theme settings. These are used to improve usability and do not include tracking for advertising purposes.
+          To ask a question about this policy or request deletion of prior correspondence sent
+          through the contact form, email{" "}
+          <a href={`mailto:${siteConfig.contact.email}`}>{siteConfig.contact.email}</a>.
         </p>
-
-        <h2>Third-Party Services</h2>
-        <p>
-          We may use third-party hosting, analytics, and email services to operate and improve the website. Those
-          services may collect limited technical data as part of normal operation.
-        </p>
-
-        <h2>Your Rights</h2>
-        <p>
-          You can request access to or deletion of your personal information by contacting us at
-          matthewladipo@gmail.com.
-        </p>
-
-        <h2>Contact</h2>
-        <p>If you have any questions, please contact us at matthewladipo@gmail.com.</p>
       </article>
     </main>
   )

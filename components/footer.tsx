@@ -1,119 +1,111 @@
 import Link from "next/link"
-import {MailIcon,ArrowUpIcon} from "lucide-react"
-import { FaGithub } from "react-icons/fa6";
-import { FaLinkedin } from "react-icons/fa";
+import { Github, Linkedin, Mail } from "lucide-react"
+import { siteConfig } from "@/content/site"
+import { profile } from "@/content/profile"
+import { FooterActions } from "@/components/footer-actions"
 
+interface FooterProps {
+  hasPublishedPosts?: boolean
+}
 
-export default function Footer() {
+export default function Footer({ hasPublishedPosts = false }: FooterProps) {
   const currentYear = new Date().getFullYear()
 
   return (
-    <footer className="py-8 px-4 md:px-6 border-t bg-background/50">
-    <div className="container mx-auto max-w-5xl">
-      {/* Main Footer Content */}
-      <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-        {/* Left Section - Copyright + Quick Info */}
-        <div className="flex flex-col items-center md:items-start gap-2">
-          <p className="text-muted-foreground text-sm md:text-base">
-            © {currentYear} Matthew Ladipo. All rights reserved.
-          </p>
-          <p className="text-muted-foreground text-xs md:text-sm">
-            Crafted with Next.js, Tailwind CSS, and ❤️
-          </p>
+    <footer className="border-t border-border bg-card/50">
+      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+          <div>
+            <p className="text-sm font-semibold text-foreground">{profile.name}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {profile.headline} · {siteConfig.contact.location}
+            </p>
+          </div>
+
+          <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            <Link
+              href="/#projects"
+              className="text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Work
+            </Link>
+            <Link
+              href="/#experience"
+              className="text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Experience
+            </Link>
+            <Link
+              href="/#about"
+              className="text-muted-foreground transition-colors hover:text-foreground"
+            >
+              About
+            </Link>
+            {hasPublishedPosts && (
+              <Link
+                href="/blog"
+                className="text-muted-foreground transition-colors hover:text-foreground"
+              >
+                Writing
+              </Link>
+            )}
+            <Link
+              href="/#contact"
+              className="text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Contact
+            </Link>
+          </nav>
+
+          <div className="flex items-center gap-3">
+            <a
+              href={siteConfig.social.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub profile"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
+            >
+              <Github className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a
+              href={siteConfig.social.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn profile"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
+            >
+              <Linkedin className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a
+              href={`mailto:${siteConfig.contact.email}`}
+              aria-label="Email Matthew Ladipo"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
+            >
+              <Mail className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
         </div>
-  
-        {/* Middle Section - Navigation Links */}
-        <nav className="flex flex-wrap justify-center gap-4 md:gap-6">
-          <Link 
-            href="#about" 
-            className="text-muted-foreground hover:text-foreground transition-colors text-sm md:text-base"
-            aria-label="About Section"
-          >
-            About
-          </Link>
-          <Link 
-            href="#projects" 
-            className="text-muted-foreground hover:text-foreground transition-colors text-sm md:text-base"
-            aria-label="Projects Section"
-          >
-            Projects
-          </Link>
-          <Link 
-            href="#experience" 
-            className="text-muted-foreground hover:text-foreground transition-colors text-sm md:text-base"
-            aria-label="Experience Section"
-          >
-            Experience
-          </Link>
-          <Link 
-            href="#blog" 
-            className="text-muted-foreground hover:text-foreground transition-colors text-sm md:text-base"
-            aria-label="Blog Section"
-          >
-            Blog
-          </Link>
-          <Link 
-            href="#contact" 
-            className="text-muted-foreground hover:text-foreground transition-colors text-sm md:text-base"
-            aria-label="Contact Section"
-          >
-            Contact
-          </Link>
-        </nav>
-  
-        {/* Right Section - Social Links */}
-        <div className="flex gap-4">
-          <a 
-            href="https://github.com/matthew-ladipo" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="text-muted-foreground hover:text-foreground transition-colors"
-            aria-label="GitHub Profile"
-          >
-            <FaGithub className="h-5 w-5" />
-          </a>
-          <a 
-            href="https://linkedin.com/in/ladipo-matthew-764482261" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="text-muted-foreground hover:text-foreground transition-colors"
-            aria-label="LinkedIn Profile"
-          >
-            <FaLinkedin className="h-5 w-5" />
-          </a>
-          <a 
-            href="mailto:matthewladipo@gmail.com" 
-            className="text-muted-foreground hover:text-foreground transition-colors"
-            aria-label="Email Me"
-          >
-            <MailIcon className="h-5 w-5" />
-          </a>
+
+        <div className="mt-8 flex flex-col justify-between gap-4 border-t border-border/70 pt-6 sm:flex-row sm:items-center">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
+            <span>© {currentYear} {profile.name}</span>
+            <Link
+              href="/privacy-policy"
+              className="transition-colors hover:text-foreground"
+            >
+              Privacy Policy
+            </Link>
+            <Link
+              href="/terms"
+              className="transition-colors hover:text-foreground"
+            >
+              Terms of Use
+            </Link>
+          </div>
+
+          <FooterActions />
         </div>
       </div>
-  
-      {/* Secondary Footer Row (Optional) */}
-      <div className="mt-6 pt-6 border-t border-muted/50 flex flex-col md:flex-row justify-between items-center gap-4">
-        {/* Privacy/Terms Links */}
-        <div className="flex gap-4 text-xs text-muted-foreground">
-          <Link href="/privacy-policy" className="hover:text-foreground transition-colors">
-            Privacy Policy
-          </Link>
-          <Link href="/terms" className="hover:text-foreground transition-colors">
-            Terms of Use
-          </Link>
-        </div>
-  
-        {/* Back to Top Button */}
-        <button 
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
-          aria-label="Back to top"
-        >
-          <ArrowUpIcon className="h-3 w-3" />
-          Back to Top
-        </button>
-      </div>
-    </div>
-  </footer>
+    </footer>
   )
 }
