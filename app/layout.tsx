@@ -1,67 +1,62 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Inter, Poppins } from "next/font/google"
+import { Inter } from "next/font/google"
 import "./globals.css"
-import { Toaster } from "@/components/ui/toaster"
 import { ThemeProvider } from "@/components/theme-provider"
-import { CookieBanner } from "@/components/cookie-banner"
+import { ConsentProvider } from "@/components/consent-provider"
 import { Analytics } from "@/components/analytics"
+import { CookieBanner } from "@/components/cookie-banner"
+import { SiteHeader } from "@/components/site-header"
+import Footer from "@/components/footer"
+import { Toaster } from "@/components/ui/toaster"
+import { absoluteUrl, getSiteUrl, siteConfig } from "@/content/site"
+import { getPublishedPosts } from "@/content/posts"
 
-// Define fonts
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
   display: "swap",
 })
 
-const poppins = Poppins({
-  weight: ["400", "500", "600", "700", "800"],
-  subsets: ["latin"],
-  variable: "--font-poppins",
-  display: "swap",
-})
+const siteUrl = getSiteUrl()
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://matthewladipo.dev"),
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "Matthew Ladipo | Software Developer",
-    template: "%s | Matthew Ladipo",
+    default: siteConfig.title,
+    template: `%s | ${siteConfig.name}`,
   },
-  description:
-    "Portfolio website of Matthew Ladipo, a Software Developer specializing in React, Node.js, and modern JavaScript.",
-  generator: "matthews production",
+  description: siteConfig.description,
   keywords: [
     "Matthew Ladipo",
-    "Software Developer",
-    "React developer",
-    "Node.js developer",
-    "Frontend developer",
-    "Portfolio",
+    "Full-Stack Software Engineer",
+    "IT Lead",
+    "React",
+    "Next.js",
+    "React Native",
+    "Expo",
+    "TypeScript",
+    "Node.js",
+    "Laravel",
+    "WooCommerce",
   ],
+  authors: [{ name: siteConfig.name, url: siteUrl }],
+  creator: siteConfig.name,
   openGraph: {
-    title: "Matthew Ladipo | Software Developer",
-    description: "Building responsive, user-centric web applications with React, Node.js, and modern JavaScript.",
-    url: "https://matthewladipo.dev",
-    siteName: "Matthew Ladipo",
-    locale: "en_US",
+    title: siteConfig.title,
+    description: siteConfig.description,
+    url: absoluteUrl("/"),
+    siteName: siteConfig.name,
+    locale: siteConfig.locale,
     type: "website",
-    images: [
-      {
-        url: "/IMG_E8662.JPG",
-        width: 1200,
-        height: 630,
-        alt: "Matthew Ladipo portfolio preview",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Matthew Ladipo | Software Developer",
-    description: "Building responsive, user-centric web applications with React, Node.js, and modern JavaScript.",
-    images: ["/IMG_E8662.JPG"],
+    title: siteConfig.title,
+    description: siteConfig.description,
   },
   alternates: {
-    canonical: "/",
+    canonical: absoluteUrl("/"),
   },
   icons: {
     icon: "/icon.svg",
@@ -75,14 +70,35 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const hasPublishedPosts = getPublishedPosts().length > 0
+
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${poppins.variable}`}>
-      <body className="font-sans">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          {children}
-          <Analytics />
-          <CookieBanner />
-          <Toaster />
+    <html lang="en" suppressHydrationWarning className={inter.variable}>
+      <body className="flex min-h-screen flex-col font-sans">
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <ConsentProvider>
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:shadow-md"
+            >
+              Skip to main content
+            </a>
+
+            <SiteHeader hasPublishedPosts={hasPublishedPosts} />
+            <div id="main-content" className="flex-1">
+              {children}
+            </div>
+            <Footer hasPublishedPosts={hasPublishedPosts} />
+
+            <Analytics />
+            <CookieBanner />
+            <Toaster />
+          </ConsentProvider>
         </ThemeProvider>
       </body>
     </html>

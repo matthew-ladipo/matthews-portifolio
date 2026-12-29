@@ -1,69 +1,72 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { GraduationCap, Award } from "lucide-react"
+import { Award, GraduationCap } from "lucide-react"
+import { certificationRecords, educationRecords } from "@/content/education"
 
 export default function Education() {
   return (
-    <section id="education" className="py-20 px-4 md:px-6 bg-muted/30">
-      <div className="container mx-auto max-w-5xl">
-        <h2 className="text-3xl font-bold text-center mb-12">Education & Certifications</h2>
+    <section
+      id="education"
+      aria-labelledby="education-heading"
+      className="border-b border-border/70 bg-background"
+    >
+      <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
+        <div>
+          <p className="font-mono text-xs font-medium uppercase tracking-wider text-primary">
+            Credentials
+          </p>
+          <h2
+            id="education-heading"
+            className="mt-2 text-3xl font-bold tracking-tight text-foreground"
+          >
+            Education &amp; Certifications
+          </h2>
+        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <Card className="overflow-hidden">
-            <CardHeader className="pb-2">
+        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+          {educationRecords.map((item) => (
+            <div
+              key={item.id}
+              className="rounded-xl border border-border bg-card p-6"
+            >
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-full bg-primary/10 text-primary">
-                  <GraduationCap className="h-5 w-5" />
-                </div>
-                <CardTitle>Education</CardTitle>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-6">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-accent text-accent-foreground">
+                  <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                </span>
                 <div>
-                  <h3 className="text-lg font-semibold">Lagos State University</h3>
-                  <p className="text-muted-foreground">B.Sc Computer Science</p>
-                  <p className="text-sm text-muted-foreground">2021 - 2024</p>
-                  <p className="mt-2">
-                    Studied core computer science concepts including algorithms, data structures, software engineering
-                    principles, and web development.
-                  </p>
+                  <h3 className="text-base font-semibold text-foreground">
+                    {item.credential}
+                  </h3>
+                  <p className="text-sm text-muted-foreground">{item.institution}</p>
                 </div>
               </div>
-            </CardContent>
-          </Card>
+              <p className="mt-3 font-mono text-xs text-muted-foreground">
+                {item.period} · {item.location}
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                {item.details}
+              </p>
+            </div>
+          ))}
 
-          <Card className="overflow-hidden">
-            <CardHeader className="pb-2">
+          {certificationRecords.map((cert) => (
+            <div
+              key={cert.id}
+              className="rounded-xl border border-border bg-card p-6"
+            >
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-full bg-primary/10 text-primary">
-                  <Award className="h-5 w-5" />
-                </div>
-                <CardTitle>Certifications</CardTitle>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-6">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-accent text-accent-foreground">
+                  <Award className="h-4 w-4" aria-hidden="true" />
+                </span>
                 <div>
-                  <h3 className="text-lg font-semibold">Microsoft Office Specialist Certification</h3>
-                  <p className="text-muted-foreground">LASUCOM ICT</p>
-                  <p className="text-sm text-muted-foreground">2022</p>
-                  <p className="mt-2">
-                    Certified in Microsoft Office applications including Word, Excel, and PowerPoint, demonstrating
-                    proficiency in productivity tools.
-                  </p>
-                </div>
-
-                <div>
-                  <h3 className="text-lg font-semibold">Web Development Fundamentals</h3>
-                  <p className="text-muted-foreground">Online Course</p>
-                  <p className="text-sm text-muted-foreground">2021</p>
-                  <p className="mt-2">
-                    Completed comprehensive training in HTML, CSS, JavaScript, and responsive design principles.
-                  </p>
+                  <h3 className="text-base font-semibold text-foreground">{cert.title}</h3>
+                  <p className="text-sm text-muted-foreground">{cert.issuer}</p>
                 </div>
               </div>
-            </CardContent>
-          </Card>
+              <p className="mt-3 font-mono text-xs text-muted-foreground">{cert.period}</p>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                {cert.details}
+              </p>
+            </div>
+          ))}
         </div>
       </div>
     </section>

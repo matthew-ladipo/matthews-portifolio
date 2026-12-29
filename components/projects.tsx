@@ -1,172 +1,163 @@
 "use client"
 
-import { useState } from "react"
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { ExternalLink, Github } from "lucide-react"
-import Image from "next/image"
+import { useRef, useState } from "react"
 import Link from "next/link"
+import { ArrowRight } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { ProjectCard } from "@/components/project-card"
+import {
+  filterProjectsByCategory,
+  PROJECT_FILTERS,
+  type ProjectFilter,
+  type ProjectRecord,
+} from "@/content/projects"
 
-type ProjectType = "all" | "frontend" | "backend" | "fullstack"
-
-interface Project {
-  id: number
-  title: string
-  description: string
-  image: string
-  type: ProjectType[]
-  technologies: string[]
-  liveUrl?: string
-  githubUrl?: string
+interface ProjectsProps {
+  projects: ProjectRecord[]
+  showViewAllLink?: boolean
+  headingLevel?: "h1" | "h2"
+  title?: string
+  description?: string
 }
 
-export default function Projects() {
-  const [activeFilter, setActiveFilter] = useState<ProjectType>("all")
+export default function Projects({
+  projects,
+  showViewAllLink = false,
+  headingLevel = "h2",
+  title = "Selected Work",
+  description = "Production case studies and public engineering projects across web, mobile commerce, and backend integrations.",
+}: ProjectsProps) {
+  const [activeFilter, setActiveFilter] = useState<ProjectFilter>("all")
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
 
-  const projects: Project[] = [
-    {
-      id: 1,
-      title: "Switch Blog Platform",
-      description:
-        "Responsive user interface for a payment platform built during my internship at Touch And Pay Technologies.",
-      image: "/Hardware.png",
-      type: ["frontend"],
-      technologies: ["Next js", "React js", "Tailwind CSS", "RESTful API"],
-      githubUrl: "https://github.com/matthew-ladipo/touchandpay-ui",
-    },
-    {
-      id: 2,
-      title: "Freelance Client Website",
-      description: "Custom website developed for Muritadoh Sodeeq with focus on performance and responsive design.",
-      image: "/Hardware.png",
-      type: ["frontend"],
-      technologies: ["HTML", "CSS", "JavaScript"],
-      liveUrl: "https://movie-app-livid-rho.vercel.app/list",
-      githubUrl: "https://github.com/matthew-ladipo/Movie-App",
-    },
-    {
-      id: 3,
-      title: "Xpertech Solution Group Project",
-      description:
-        "Full-stack web application developed for Xpertech Solution Group with user authentication and database integration.",
-      image: "/Hardware.png",
-      type: ["fullstack", "backend"],
-      technologies: ["PHP", "Laravel", "MySQL", "Bootstrap"],
-      githubUrl: "https://github.com/matthew-ladipo/xpertech-solution",
-    },
-    {
-      id: 4,
-      title: "E-commerce Platform",
-      description: "A full-featured e-commerce platform with product catalog, shopping cart.",
-      image: "/Hardware.png",
-      type: ["fullstack"],
-      technologies: ["React", "Node.js", "Express", "MongoDB"],
-      liveUrl: "https://react-store-three-beta.vercel.app/",
-      githubUrl: "https://github.com/matthew-ladipo/react-store",
-    },
-    {
-      id: 5,
-      title: "Countries RESTful API",
-      description: "RESTful API for task management with authentication and authorization features.",
-      image: "/Hardware.png",
-      type: ["backend"],
-      technologies: ["Node.js", "Express", "MongoDB", "JWT"],
-      liveUrl: "https://rest-countries-api-lime-theta.vercel.app/",
-      githubUrl: "https://github.com/matthew-ladipo/REST-Countries-API",
-    },
-     {
-      id: 6,
-      title: "Departmental Lecture Repository System",
-      description: "RESTful API for task management with authentication and authorization features.",
-      image: "/Hardware.png",
-      type: ["backend"],
-      technologies: ["Node.js", "Express", "MongoDB", "JWT"],
-      githubUrl: "https://github.com/matthew-ladipo/task-api",
-    },
-  ]
+  const filteredProjects = filterProjectsByCategory(projects, activeFilter)
 
-  const filteredProjects = projects.filter((project) => activeFilter === "all" || project.type.includes(activeFilter))
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
+    let nextIndex = currentIndex
+    if (event.key === "ArrowRight") {
+      nextIndex = (currentIndex + 1) % PROJECT_FILTERS.length
+    } else if (event.key === "ArrowLeft") {
+      nextIndex = (currentIndex - 1 + PROJECT_FILTERS.length) % PROJECT_FILTERS.length
+    } else if (event.key === "Home") {
+      nextIndex = 0
+    } else if (event.key === "End") {
+      nextIndex = PROJECT_FILTERS.length - 1
+    } else {
+      return
+    }
+
+    event.preventDefault()
+    const nextFilter = PROJECT_FILTERS[nextIndex]
+    setActiveFilter(nextFilter.value)
+    tabRefs.current[nextIndex]?.focus()
+  }
+
+  const HeadingTag = headingLevel
 
   return (
-    <section id="projects" className="py-20 px-4 md:px-6 bg-muted/30">
-      <div className="container mx-auto max-w-5xl">
-        <h2 className="text-3xl font-bold text-center mb-4">My Projects</h2>
-        <p className="text-muted-foreground text-center mb-12 max-w-2xl mx-auto">
-          A selection of my recent work showcasing my skills in frontend, backend, and full-stack development.
-        </p>
-
-        <Tabs value={activeFilter} onValueChange={(value) => setActiveFilter(value as ProjectType)} className="mb-12">
-          <div className="flex justify-center mb-8">
-            <TabsList>
-              <TabsTrigger value="all">All Projects</TabsTrigger>
-              <TabsTrigger value="frontend">Frontend</TabsTrigger>
-              <TabsTrigger value="backend">Backend</TabsTrigger>
-              <TabsTrigger value="fullstack">Full-Stack</TabsTrigger>
-            </TabsList>
+    <section
+      id="projects"
+      aria-labelledby="projects-heading"
+      className="border-b border-border/70 bg-muted/30"
+    >
+      <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="font-mono text-xs font-medium uppercase tracking-wider text-primary">
+              Case Studies
+            </p>
+            <HeadingTag
+              id="projects-heading"
+              className="mt-2 text-3xl font-bold tracking-tight text-foreground"
+            >
+              {title}
+            </HeadingTag>
+            <p className="mt-3 max-w-2xl text-base text-muted-foreground">{description}</p>
           </div>
 
-          <TabsContent value="all" className="mt-0">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredProjects.map((project) => (
-                <Card key={project.id} className="overflow-hidden flex flex-col h-full">
-                  <div className="relative h-40 w-full">
-                    <Image
-                      src={project.image || "/placeholder.svg"}
-                      alt={project.title}
-                      fill
-                      className="object-cover"
-                    />
-                  </div>
-                  <CardHeader>
-                    <CardTitle className="text-sm">{project.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="flex-grow">
-                    <p className="text-muted-foreground text-xs mb-4">{project.description}</p>
-                    <div className="flex flex-wrap gap-2 ">
-                      {project.technologies.map((tech, index) => (
-                        <Badge key={index} variant="secondary" className="text-xs">
-                          {tech}
-                        </Badge>
-                      ))}
-                    </div>
-                  </CardContent>
-                  <CardFooter className="flex gap-3">
-                    {project.liveUrl && (
-                      <Button asChild variant="default" size="sm">
-                        <Link href={project.liveUrl} target="_blank" className="flex items-center gap-2">
-                          <ExternalLink size={12} />
-                          Live Demo
-                        </Link>
-                      </Button>
-                    )}
-                    {project.githubUrl && (
-                      <Button asChild variant="outline" size="sm">
-                        <Link href={project.githubUrl} target="_blank" className="flex items-center gap-2">
-                          <Github size={12} />
-                          GitHub
-                        </Link>
-                      </Button>
-                    )}
-                  </CardFooter>
-                </Card>
+          {showViewAllLink && (
+            <Button asChild variant="outline" className="self-start bg-card sm:self-auto">
+              <Link href="/projects" className="inline-flex items-center gap-2">
+                <span>All case studies</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </Button>
+          )}
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="Filter projects by category"
+          className="mt-8 flex flex-wrap gap-2"
+        >
+          {PROJECT_FILTERS.map((filter, idx) => {
+            const count = filterProjectsByCategory(projects, filter.value).length
+            const isSelected = activeFilter === filter.value
+            return (
+              <button
+                key={filter.value}
+                ref={(el) => {
+                  tabRefs.current[idx] = el
+                }}
+                type="button"
+                role="tab"
+                id={`project-tab-${filter.value}`}
+                aria-selected={isSelected}
+                aria-controls="projects-panel"
+                tabIndex={isSelected ? 0 : -1}
+                onClick={() => setActiveFilter(filter.value)}
+                onKeyDown={(e) => handleKeyDown(e, idx)}
+                className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-2 text-sm font-medium transition-colors ${
+                  isSelected
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground"
+                }`}
+              >
+                <span>{filter.label}</span>
+                <span
+                  className={`font-mono text-xs ${
+                    isSelected ? "text-primary-foreground/85" : "text-muted-foreground"
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+
+        <div
+          id="projects-panel"
+          role="tabpanel"
+          aria-labelledby={`project-tab-${activeFilter}`}
+          className="mt-8"
+        >
+          {filteredProjects.length > 0 ? (
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              {filteredProjects.map((project, index) => (
+                <ProjectCard key={project.slug} project={project} index={index} />
               ))}
             </div>
-          </TabsContent>
-          <TabsContent value="frontend" className="mt-0">
-            {/* Content will be shown through the filtered projects */}
-            <p> Content will be shown through the filtered projects</p>
-          </TabsContent>
-          <TabsContent value="backend" className="mt-0">
-            {/* Content will be shown through the filtered projects */}
-            <p>Content will be shown through the filtered projects</p>
-          </TabsContent>
-          <TabsContent value="fullstack" className="mt-0">
-            {/* Content will be shown through the filtered projects */}
-            <p>Content will be shown through the filtered projects</p>
-          </TabsContent>
-        </Tabs>
+          ) : (
+            <div className="rounded-xl border border-dashed border-border bg-card p-10 text-center">
+              <p className="text-base font-medium text-foreground">
+                No published projects match this category yet.
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Switch back to All Work to browse every available case study.
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="mt-4"
+                onClick={() => setActiveFilter("all")}
+              >
+                Show all work
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   )

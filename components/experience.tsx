@@ -1,100 +1,87 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Briefcase } from "lucide-react"
-
-interface ExperienceItem {
-  company: string
-  role: string
-  period: string
-  achievements: string[]
-  technologies: string[]
-}
+import { experiences } from "@/content/experience"
 
 export default function Experience() {
-  const experiences: ExperienceItem[] = [
-    {
-      company: "Xpertech Solution Group",
-      role: "Software Developer",
-      period: "Current",
-      achievements: [
-        "Developed dynamic web applications using React, PHP/Laravel, and Django.",
-        "Integrated third-party APIs and optimized database performance.",
-        "Collaborated with cross-functional teams to deliver high-quality software solutions.",
-        "Implemented responsive design principles for optimal user experience across devices.",
-      ],
-      technologies: ["React", "PHP", "Laravel", "Django", "MySQL"],
-    },
-    {
-      company: "Touch And Pay Technologies",
-      role: "Frontend Developer (Internship)",
-      period: "2022",
-      achievements: [
-        "Built responsive UIs for a payment platform using React.",
-        "Collaborated with senior developers to implement new features.",
-        "Optimized application performance and fixed UI bugs.",
-        "Participated in code reviews and agile development processes.",
-      ],
-      technologies: ["React", "JavaScript", "CSS", "RESTful API"],
-    },
-    {
-      company: "Freelance",
-      role: "Web Developer",
-      period: "2021 - Present",
-      achievements: [
-        "Developed client websites with HTML/CSS/JS, focusing on performance.",
-        "Created custom solutions for small businesses and individuals.",
-        "Managed projects from requirements gathering to deployment.",
-        "Provided ongoing maintenance and support for client websites.",
-      ],
-      technologies: ["HTML", "CSS", "JavaScript", "React js"],
-    },
-  ]
-
   return (
-    <section id="experience" className="py-20 px-4 md:px-6 bg-background">
-      <div className="container mx-auto max-w-5xl">
-        <h2 className="text-3xl font-bold text-center mb-12">Work Experience</h2>
+    <section
+      id="experience"
+      aria-labelledby="experience-heading"
+      className="border-b border-border/70 bg-background"
+    >
+      <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
+        <div>
+          <p className="font-mono text-xs font-medium uppercase tracking-wider text-primary">
+            Career History
+          </p>
+          <h2
+            id="experience-heading"
+            className="mt-2 text-3xl font-bold tracking-tight text-foreground"
+          >
+            Experience
+          </h2>
+          <p className="mt-3 max-w-2xl text-base text-muted-foreground">
+            Progression from frontend and full-stack product engineering into leading software
+            development and IT operations.
+          </p>
+        </div>
 
-        <div className="space-y-8">
-          {experiences.map((exp, index) => (
-            <Card key={index} className="relative overflow-hidden">
-              <div className="absolute top-0 left-0 h-full w-1 bg-primary"></div>
-              <CardHeader>
-                <div className="flex items-start justify-between flex-wrap gap-4">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-full bg-primary/10 text-primary">
-                      <Briefcase className="h-5 w-5" />
+        <ol className="mt-10 space-y-6 border-l border-border pl-6 sm:pl-8">
+          {experiences.map((exp) => (
+            <li key={exp.id} className="relative">
+              <span
+                aria-hidden="true"
+                className={`absolute -left-[31px] top-1.5 h-3 w-3 rounded-full border-2 sm:-left-[39px] ${
+                  exp.current
+                    ? "border-primary bg-primary"
+                    : "border-border bg-background"
+                }`}
+              />
+
+              <div className="rounded-xl border border-border bg-card p-6">
+                <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-lg font-semibold text-foreground">{exp.role}</h3>
+                      {exp.current && (
+                        <Badge className="text-[11px] font-medium">Current</Badge>
+                      )}
                     </div>
-                    <div>
-                      <CardTitle className="text-xl">{exp.role}</CardTitle>
-                      <p className="text-muted-foreground">{exp.company}</p>
-                    </div>
+                    <p className="mt-1 text-sm font-medium text-muted-foreground">
+                      {exp.company} · {exp.location}
+                    </p>
                   </div>
-                  <Badge variant="outline" className="text-sm font-medium">
+                  <p className="font-mono text-xs font-medium text-muted-foreground sm:text-right">
                     {exp.period}
-                  </Badge>
+                  </p>
                 </div>
-              </CardHeader>
-              <CardContent>
-                <ul className="space-y-2 mb-4">
-                  {exp.achievements.map((achievement, i) => (
-                    <li key={i} className="flex items-start">
-                      <span className="mr-2 text-primary">•</span>
-                      <span>{achievement}</span>
+
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  {exp.summary}
+                </p>
+
+                <ul className="mt-4 space-y-2 text-sm leading-relaxed text-foreground/90">
+                  {exp.responsibilities.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <span
+                        aria-hidden="true"
+                        className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+                      />
+                      <span>{item}</span>
                     </li>
                   ))}
                 </ul>
-                <div className="flex flex-wrap gap-2 mt-4">
-                  {exp.technologies.map((tech, i) => (
-                    <Badge key={i} variant="secondary">
+
+                <div className="mt-5 flex flex-wrap gap-1.5">
+                  {exp.technologies.map((tech) => (
+                    <Badge key={tech} variant="secondary" className="text-xs font-normal">
                       {tech}
                     </Badge>
                   ))}
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   )

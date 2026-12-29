@@ -1,25 +1,38 @@
 "use client"
 
-import Script from "next/script"
+import { useEffect } from "react"
+import { useConsent } from "@/components/consent-provider"
+import {
+  clearAnalyticsCookies,
+  enableGoogleAnalytics,
+  removeAnalyticsScripts,
+  setGoogleAnalyticsDisabled,
+} from "@/lib/consent"
 
+/**
+ * Consent-gated Google Analytics loader.
+ * - Analytics stay disabled by default (unset or declined).
+ * - Loads only after explicit acceptance and supports clean withdrawal + reacceptance.
+ */
 export function Analytics() {
-  const gaId = process.env.NEXT_PUBLIC_GA_ID
+  const { consent, hydrated, analyticsConfigured, gaId } = useConsent()
 
-  if (!gaId) {
-    return null
-  }
+  useEffect(() => {
+    if (!hydrated || !analyticsConfigured || !gaId) {
+      return
+    }
 
-  return (
-    <>
-      <Script strategy="afterInteractive" src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} />
-      <Script id="google-analytics" strategy="afterInteractive">
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', '${gaId}');
-        `}
-      </Script>
-    </>
-  )
+    if (consent === "accepted") {
+      enableGoogleAnalytics(gaId)
+      return
+    }
+
+    setGoogleAnalyticsDisabled(gaId, true)
+    removeAnalyticsScripts()
+    if (consent === "declined") {
+      clearAnalyticsCookies()
+    }
+  }, [consent, hydrated, analyticsConfigured, gaId])
+
+  return null
 }
