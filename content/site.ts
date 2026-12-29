@@ -10,7 +10,7 @@ export function getSiteUrl(configuredUrl = process.env.NEXT_PUBLIC_SITE_URL): st
   try {
     const parsed = new URL(configuredUrl.trim())
     const isLocal = ["localhost", "127.0.0.1", "0.0.0.0", "[::1]"].includes(parsed.hostname)
-    if (parsed.protocol !== "https:" || isLocal) {
+    if (parsed.protocol !== "https:" || isLocal || parsed.hostname === "matthewtech.site") {
       return DEFAULT_SITE_URL
     }
     return parsed.origin

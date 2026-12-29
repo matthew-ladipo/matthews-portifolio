@@ -25,6 +25,7 @@ describe("site URL & canonical config", () => {
     expect(getSiteUrl("http://localhost:3000")).toBe("https://www.matthewtech.site")
     expect(getSiteUrl("http://127.0.0.1:3000")).toBe("https://www.matthewtech.site")
     expect(getSiteUrl("not-a-url")).toBe("https://www.matthewtech.site")
+    expect(getSiteUrl("https://matthewtech.site")).toBe("https://www.matthewtech.site")
     expect(getSiteUrl("https://www.matthewtech.site/")).toBe("https://www.matthewtech.site")
     expect(absoluteUrl("/projects/test")).toBe("https://www.matthewtech.site/projects/test")
   })
